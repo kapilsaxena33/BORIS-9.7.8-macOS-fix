@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "boris-behav-obs"
+# BORIS 9.7.8 + local fix label (PEP 440 local version). BORIS itself still reports 9.7.8.
+version = "9.7.8+macosfix1"
+description = "BORIS 9.7.8 with an unofficial macOS fix for mpv IPC freezes and crashes"
+authors = [{ name = "Olivier Friard", email = "olivier.friard@unito.it" }]
+readme = "README.md"
+requires-python = ">=3.12"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+classifiers = [
+    "Topic :: Scientific/Engineering",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: MacOS",
+]
+# Same pinned dependencies as the official BORIS 9.7.8 release
+dependencies = [
+    "exifread==3.5.1",
+    "numpy==2.3.2",
+    "matplotlib==3.10.5",
+    "pandas==2.3.2",
+    "tablib[cli,html,ods,pandas,xls,xlsx]==3.8.0",
+    "pyreadr==0.5.3",
+    "pyside6==6.10",
+    "hachoir==3.3.0",
+    "scipy==1.16.1",
+    "scikit-learn==1.7.1",
+]
+
+[project.optional-dependencies]
+r = ["rpy2>=3.6.1"]
+
+[project.urls]
+Source_code = "https://github.com/kapilsaxena33/BORIS-9.7.8-macOS-fix"
+Upstream = "https://github.com/olivierfriard/BORIS"
+Homepage = "https://www.boris.unito.it"
+Documentation = "https://boris.readthedocs.io/en/latest/"
+
+[project.scripts]
+boris-behav-obs = "boris.core:main"
+
+[tool.setuptools.packages.find]
+include = ["boris*"]
