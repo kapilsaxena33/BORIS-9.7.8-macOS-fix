@@ -1,0 +1,59 @@
+--- a/boris/ipc_mpv.py
++++ b/boris/ipc_mpv.py
+@@ -67,8 +67,8 @@
+                 "--input-default-bindings=no",
+                 "--input-vo-keyboard=no",
+             ],
+-            stdout=subprocess.PIPE,
+-            stderr=subprocess.PIPE,
++            stdout=subprocess.DEVNULL,
++            stderr=subprocess.DEVNULL,
+         )
+ 
+     def send_command(self, command):
+@@ -77,6 +77,7 @@
+         """
+         # print(f"send command: {command}")
+         try:
++            logging.debug(f"Sending command: {command}")
+             # Create a Unix socket
+             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+                 # Connect to the MPV IPC server
+@@ -85,11 +86,19 @@
+                 # print(f"{json.dumps(command).encode('utf-8')=}")
+                 client.sendall(json.dumps(command).encode("utf-8") + b"\n")
+                 # Receive the response
++                client.settimeout(5)
+                 response = client.recv(2000)
+ 
+-                # print(f"{response=}")
+-                # Parse the response as JSON
+-                response_data = json.loads(response.decode("utf-8"))
++                # Parse only the first complete JSON object from the response
++                # mpv may send multiple objects or extra data, so we extract just the first one
++                try:
++                    response_str = response.decode("utf-8")
++                    # Find the first complete JSON object
++                    decoder = json.JSONDecoder()
++                    response_data, idx = decoder.raw_decode(response_str)
++                except json.JSONDecodeError as e:
++                    logging.error(f"JSON decode error from mpv: {e}, raw response: {response[:100]}")
++                    return None
+                 if response_data["error"] != "success":
+                     logging.warning(f"send command: {command} response data: {response_data}")
+                 # Return the 'data' field which contains the playback position
+--- a/boris/core.py
++++ b/boris/core.py
+@@ -4335,7 +4335,11 @@
+             # set video scroll bar
+ 
+             if scroll_slider and not self.user_move_slider:
+-                self.video_slider.setValue(round(current_media_time_pos / current_media_duration * (cfg.SLIDER_MAXIMUM - 1)))
++                # None checks: mpv may not answer (IPC timeout) -> skip this slider update instead of crashing
++                if current_media_time_pos is not None and current_media_duration is not None and current_media_duration > 0:
++                    self.video_slider.setValue(round(current_media_time_pos / current_media_duration * (cfg.SLIDER_MAXIMUM - 1)))
++                else:
++                    logging.warning(f"mpv returned invalid time data: pos={current_media_time_pos}, duration={current_media_duration}")
+ 
+     def mpv_eof_reached(self):
+         """
