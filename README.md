@@ -4,6 +4,8 @@ This repository contains the **complete [BORIS](https://www.boris.unito.it) 9.7.
 
 You can **download and install the whole program** (it creates a normal **BORIS** app in your Applications folder). If you already have BORIS 9.7.8, you can apply just the fix instead.
 
+**macOS only.** These are exactly the BORIS files in daily use on a Mac with Apple silicon. There is no Linux or Windows version here, and the installer runs only on macOS.
+
 Everything is official BORIS 9.7.8 except two files (`boris/ipc_mpv.py`, `boris/core.py`): 19 lines added and 6 removed. They are explained [below](#what-the-fix-changes).
 
 > Not affiliated with or endorsed by the BORIS authors. BORIS is © Olivier Friard and contributors and distributed under the GPL-3.0; this repository is released under the same licence.
@@ -47,15 +49,6 @@ Then open **BORIS** from Launchpad, Spotlight or the Applications folder.
 - **Uninstall:** delete `BORIS.app` and the folder `~/boris-macos-fix-env`.
 - **Optional settings** (environment variables): `BORIS_ENV` (environment folder), `BORIS_APPS_DIR` (where the app goes), `BORIS_REF` (branch or tag to install).
 
-### Option 3 — into your own Python environment
-
-```bash
-uv pip install "boris-behav-obs @ https://github.com/kapilsaxena33/BORIS-9.7.8-macOS-fix/archive/main.tar.gz"
-boris-behav-obs
-```
-
-The package installs as `boris-behav-obs` version `9.7.8+macosfix1`. BORIS itself still reports 9.7.8. You need mpv and FFmpeg from Homebrew.
-
 ---
 
 ## What the fix changes
@@ -89,16 +82,6 @@ bash apply_patch.sh ~/boris-env --revert     # undo it
 
 The script checks that `boris-behav-obs` 9.7.8 is installed, applies the patch, keeps the originals as `*.orig`, and checks that the patched files compile. It refuses other versions.
 
-## Optional: BORIS-macOS 9.15 side by side
-
-`setup/setup-boris-macos.command` is a separate helper, not part of this fix. Run it with `bash setup/setup-boris-macos.command`. It will:
-
-1. check for Homebrew, uv, mpv/libmpv and FFmpeg;
-2. install the community **[BORIS-macOS](https://github.com/dsanmiguel/BORIS-macOS) fork (9.15.0.1, by Daniel San Miguel)** at a pinned, reviewed commit (`7e51d62`) into `~/boris-macos-env`;
-3. create two Finder launchers in `~/Applications`, **BORIS 9.7.8.app** (for an existing `~/boris-env`) and **BORIS-macOS 9.15.app**.
-
-The fork plays video inside the BORIS window through libmpv instead of IPC mode, and fixes the same unread-pipe freeze in its own way.
-
 ## Known limitations
 
 - If an mpv event message arrives **before** the reply to a command, fix 3 parses the event instead of the reply. That one reading is dropped (`None`) and the next timer tick retries. The effect is an occasional skipped slider update, not a crash.
@@ -115,17 +98,16 @@ install.sh                                    one-step installer: mpv/FFmpeg/uv,
 install/boris.icns                            app icon (from the BORIS-macOS fork, GPL-3.0)
 patches/boris-9.7.8-mpv-ipc-crash-fix.patch   the fix alone, as a unified diff against PyPI 9.7.8
 apply_patch.sh                                applies / reverts the fix on an existing 9.7.8 install
-setup/setup-boris-macos.command               optional side-by-side install of BORIS-macOS 9.15
 LICENSE                                       GPL-3.0 (same as BORIS)
 ```
 
 ## History
 
 - **2026-09-28** — `ipc_mpv.py` fixed (fixes 1–3). First attempt at the `core.py` guard; it had an indentation error, so BORIS would not start.
-- **2026-10-09** — `core.py` guard corrected (fix 4). BORIS-macOS 9.15.0.1 installed side by side with the setup script.
+- **2026-10-09** — `core.py` guard corrected (fix 4).
 - **2026-12-18** — Published: complete BORIS 9.7.8 with the fix, one-step installer and BORIS.app.
 
 ## Credits
 
 - BORIS — Olivier Friard and Marco Gamba, University of Turin. <https://github.com/olivierfriard/BORIS>
-- BORIS-macOS fork (app icon, side-by-side option) — Daniel San Miguel. <https://github.com/dsanmiguel/BORIS-macOS>
+- App icon from the BORIS-macOS fork — Daniel San Miguel. <https://github.com/dsanmiguel/BORIS-macOS>
